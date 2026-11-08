@@ -124,7 +124,14 @@ body.can-again.has-info .info .again:hover { color: #fff; text-shadow: var(--neo
   .odds-row { grid-template-columns: 36px 1fr 60px 50px; }
   .odds-row > span:nth-child(3) { display: none; }
   .croupier { bottom: 150px; }
-  .menu .sound-toggle { display: none; }
+  /* on a phone the menu row is full: the sound sits as a pill on the left, level with «La casa» */
+  .menu .sound-toggle {
+    position: fixed; top: 128px; left: var(--gut); z-index: 11; display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 12px; border-radius: 99px; font-size: 9.5px; letter-spacing: 0.2em; color: var(--mist);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); transition: opacity 0.6s var(--ease), color 0.3s, box-shadow 0.4s;
+  }
+  .menu .sound-toggle[aria-pressed="true"] { color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 0 14px rgba(255, 255, 255, 0.15); }
+  .menu .sound-toggle.is-away { opacity: 0; pointer-events: none; }
 }
 
 /* chip value, shown above the chip on hover */

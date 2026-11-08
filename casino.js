@@ -102,6 +102,11 @@
   }
   setSound(SND.on);
   soundBtn.addEventListener("click", () => { setSound(!SND.on); if (SND.on) chip(0.8); });
+  // on a phone the button floats over the main view: out of the way while a page is open
+  const pageEl = document.getElementById("page");
+  const syncAway = () => soundBtn.classList.toggle("is-away", !!(pageEl && pageEl.classList.contains("open")));
+  if (pageEl) new MutationObserver(syncAway).observe(pageEl, { attributes: true, attributeFilter: ["class"] });
+  syncAway();
 
   /* ---------- the invisible croupier ---------- */
   const croupier = $("#croupier");
@@ -361,9 +366,8 @@
     document.body.appendChild(el);
     let kind = "sound", shown = 0, timer = 0, done = false;
     const place = () => {
-      // each line sits centred under its own button, the little arrow pointing at it; the sound
-      // button is hidden on a phone, so there the sound line hangs from the language button
-      const anchor = el.dataset.kind === "lang" || !soundBtn.offsetParent ? langBtn || soundBtn : soundBtn;
+      // each line sits centred under its own button, the little arrow pointing at it
+      const anchor = el.dataset.kind === "lang" || !soundBtn.getClientRects().length ? langBtn || soundBtn : soundBtn;
       const r = anchor.getBoundingClientRect(), w = el.offsetWidth, cx = r.left + r.width / 2;
       const left = Math.max(12, Math.min(innerWidth - w - 12, cx - w / 2));
       el.style.top = Math.round(r.bottom + 10) + "px";
@@ -379,7 +383,7 @@
       // one after the other: sound, language, sound, language… never the same line twice
       el.textContent = kind === "sound" ? SOUND[order.s++ % SOUND.length]() : LANG();
       el.dataset.kind = kind;
-      place();
+      place(); setTimeout(place, 700); setTimeout(place, 1600); // the header may still be sliding in
       el.classList.remove("on", "blink"); void el.offsetWidth; el.classList.add("on", "blink");
       shown++;
       timer = setTimeout(() => {
