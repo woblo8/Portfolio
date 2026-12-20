@@ -1,6 +1,7 @@
 // Vercel serverless function: who comes in, and the private tables (?vip=Name).
 //
-// 0. Every visit to the site: an email to Carlos (NOTIFY_EMAIL, sent through Resend: RESEND_API_KEY),
+// 0. Every visit to the site: an email to Carlos (NOTIFY_EMAIL, sent through Resend: RESEND_API_KEY;
+//    switched off, see EMAIL_ON below),
 //    and Telegram if it is ever configured.
 //    POST /api/vip { op: "hit", sid, path, ref, lang, vip } → 204
 //
@@ -104,7 +105,11 @@ function letter(card) {
 }
 
 // email through Resend (RESEND_API_KEY; the free plan sends to the account owner from onboarding@resend.dev)
+// switched off: visits are still kept and shown in the despacho. Set to true to get the emails again
+// (and put the email back in privacidad.html)
+const EMAIL_ON = false;
 async function email(subject, text, card) {
+  if (!EMAIL_ON) return false;
   const to = process.env.NOTIFY_EMAIL, key = process.env.RESEND_API_KEY;
   if (!to || !key) return false;
   const r = await fetch("https://api.resend.com/emails", {
